@@ -30,6 +30,7 @@ components/
 ├── app.py         # App: barra lateral + galería seleccionada
 ├── theme.py       # tokens de color (COLORS)
 ├── atoms/         # componentes reutilizables
+├── animations/    # animaciones reutilizables (FadeSlideIn, HoverScale, Pulse) y tutorial.py
 └── gallery/       # catálogo de ejemplos (una página por archivo)
 ```
 
