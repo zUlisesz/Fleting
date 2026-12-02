@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 import flet as ft
 
+from ..animations.gallery import AnimationsGallery
 from .buttons import ButtonsGallery
 from .cards import CardsGallery
 from .colors import ColorsGallery
@@ -37,6 +38,7 @@ SECTIONS: tuple[Section, ...] = (
     Section("tables", "Tables", "Variantes de ft.DataTable.", ft.Icons.TABLE_CHART_OUTLINED, TablesGallery),
     Section("gradients", "Gradients", "Gradientes lineales, radiales y angulares.", ft.Icons.GRADIENT, GradientsGallery),
     Section("shimmer", "Shimmer", "Skeletons de carga reutilizables.", ft.Icons.AUTO_AWESOME, ShimmerGallery),
+    Section("animations", "Animations", "FadeSlideIn, HoverScale y Pulse.", ft.Icons.MOTION_PHOTOS_ON, AnimationsGallery),
     Section("colors", "Colors", "Todos los miembros de ft.Colors.", ft.Icons.PALETTE_OUTLINED, ColorsGallery),
     Section("icons", "Icons", "Todos los miembros de ft.Icons.", ft.Icons.EMOJI_SYMBOLS, IconsGallery),
 )
