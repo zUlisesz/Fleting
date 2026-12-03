@@ -13,6 +13,7 @@ Además, el repositorio contiene a propósito **dos estilos de interfaz** (imper
 | [`suma-binaria/`](suma-binaria/) | Suma dos binarios y dibuja la operación columna por columna. | declarativo | 1.0.3 |
 | [`cards/`](cards/) | Tarjetas de perfil aleatorias (Faker). | declarativo | 1.0.3 |
 | [`components/`](components/) | Biblioteca de componentes reutilizables (átomos y galería). | declarativo | 1.0.3 |
+| [`utils/`](utils/) | Casos de uso sueltos de utilidades de Flet (fonts, atajos de teclado…), un archivo por caso. | declarativo | 1.0.3 |
 | [`files-manager/`](files-manager/) | Explorador de carpetas con búsqueda limitada a la carpeta actual. | declarativo | 1.0.3 |
 | [`finanzas/`](finanzas/) | Ingresos y gastos por perfil, con SQLite. | declarativo | 1.0.3 |
 | [`newton/`](newton/) | Método de Newton para funciones de dos variables, con superficie 3D. | declarativo | 1.0.3 |
@@ -41,6 +42,7 @@ Desde la raíz del repositorio:
 ```bash
 cd suma-binaria && python3 main.py
 cd cards && python3 main.py
+cd utils && python3 fonts.py   # o keyboard_shortcuts.py
 cd components && python3 main.py
 cd files-manager && python3 main.py
 cd recetario && python3 main.py             # requiere MySQL y .env, ver su README
