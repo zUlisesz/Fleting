@@ -1,26 +1,4 @@
-"""Atajos de teclado en Flet: ``page.on_keyboard_event`` con hooks.
-
-Muestra:
-    * Registrar y quitar el manejador con ``ft.use_effect`` (setup + cleanup).
-    * Leer ``e.key``, ``e.ctrl``, ``e.shift``, ``e.alt`` y ``e.meta``.
-    * Tabla de atajos -> acciones, sin ``if`` en cadena.
-    * Atajos que cambian estado: contador, tema, panel de ayuda y búsqueda.
-    * Foco: ``ft.use_ref`` + ``TextField.focus()`` para enfocar la búsqueda.
-
-Atajos (Cmd en macOS, Ctrl en el resto):
-    ↑ / ↓         sumar / restar 1 al contador
-    Shift + ↑/↓   sumar / restar 10
-    R             reiniciar
-    Ctrl|Cmd + K  enfocar la búsqueda
-    Ctrl|Cmd + D  alternar tema claro/oscuro
-    ?             mostrar / ocultar ayuda
-    Escape        cerrar ayuda y limpiar búsqueda
-
-Ejecutar:
-
-    flet run keyboard_shortcuts.py
-    python3 keyboard_shortcuts.py
-"""
+"""Atajos de teclado en Flet con `page.on_keyboard_event` (ver README.md)."""
 
 from dataclasses import dataclass
 

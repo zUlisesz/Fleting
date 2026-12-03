@@ -1,19 +1,4 @@
-"""Fuentes en Flet: registro, tema global, estilos de texto y alternativas.
-
-Muestra:
-    * ``page.fonts``: registrar fuentes remotas (URL) o locales (``assets/``).
-    * ``ft.Theme(font_family=...)``: fuente por defecto de toda la app.
-    * ``ft.Text(font_family=..., weight=..., italic=...)`` y ``ft.TextStyle``.
-    * ``ft.TextSpan``: varios estilos dentro de un mismo texto.
-    * ``font_family_fallback``: qué usar si la fuente no carga (sin red).
-
-Ejecutar:
-    flet run fonts.py
-    python3 fonts.py
-
-Las fuentes remotas necesitan red la primera vez; sin ella Flet usa la
-fuente de respaldo y la app sigue funcionando.
-"""
+"""Fuentes en Flet: registro, tema global y estilos de texto (ver README.md)."""
 
 import flet as ft
 
