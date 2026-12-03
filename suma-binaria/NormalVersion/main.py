@@ -3,7 +3,12 @@
     python3 main.py        # desde esta carpeta, o: flet run
 """
 
+import sys
+from pathlib import Path
+
 import flet as ft
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # binario.py, compartido por ambas interfaces
 
 from binario import MAX_BITS, Suma, es_binario, sumar
 

@@ -10,9 +10,10 @@ Además, el repositorio contiene a propósito **dos estilos de interfaz** (imper
 
 | Proyecto | Qué hace | Estilo | Flet |
 | --- | --- | --- | --- |
-| [`suma-binaria/`](suma-binaria/) | Suma dos binarios y dibuja la operación columna por columna. | declarativo | 1.0.3 |
+| [`suma-binaria/`](suma-binaria/) | Suma dos binarios y dibuja la operación columna por columna, en dos interfaces: nativa (`NormalVersion/`) y con el Estándar UI (`StandardVersion/`). | declarativo | 1.0.3 |
 | [`cards/`](cards/) | Tarjetas de perfil aleatorias (Faker). | declarativo | 1.0.3 |
 | [`components/`](components/) | Biblioteca de componentes reutilizables (átomos y galería). | declarativo | 1.0.3 |
+| [`standard/`](standard/) | Estándar UI: tema claro/oscuro y componentes para los controles nativos de Flet. | declarativo | 1.0.3 |
 | [`utils/`](utils/) | Casos de uso sueltos de utilidades de Flet (fonts, atajos de teclado…), un archivo por caso. | declarativo | 1.0.3 |
 | [`files-manager/`](files-manager/) | Explorador de carpetas con búsqueda limitada a la carpeta actual. | declarativo | 1.0.3 |
 | [`finanzas/`](finanzas/) | Ingresos y gastos por perfil, con SQLite. | declarativo | 1.0.3 |
@@ -40,10 +41,11 @@ python -m pip install -r <proyecto>/requirements.txt
 Desde la raíz del repositorio:
 
 ```bash
-cd suma-binaria && python3 main.py
+cd suma-binaria/NormalVersion && python3 main.py      # o StandardVersion (usa ../../standard)
 cd cards && python3 main.py
 cd utils && python3 fonts.py   # o keyboard_shortcuts.py
 cd components && python3 main.py
+cd standard && python3 main.py
 cd files-manager && python3 main.py
 cd recetario && python3 main.py             # requiere MySQL y .env, ver su README
 cd cajero && python3 main.py
@@ -71,7 +73,10 @@ python3 -m unittest cards.tests.test_main
 python3 -m unittest sudoku.tests.test_algoritmo
 (cd files-manager && python3 -m unittest discover -s tests -t .)
 (cd recetario     && python3 -m unittest discover -s tests -t .)
-(cd suma-binaria  && python3 -m unittest discover -s tests -t .)
+(cd standard      && python3 -m unittest discover -s tests -t .)
+(cd suma-binaria  && python3 -m unittest discover -s tests -t .)                    # lógica compartida
+(cd suma-binaria/NormalVersion   && python3 -m unittest discover -s tests -t .)
+(cd suma-binaria/StandardVersion && python3 -m unittest discover -s tests -t .)
 (cd tabla-periodica && python3 -m pytest)   # requiere pytest; test_main.py usa flet[test]
 ```
 
