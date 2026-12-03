@@ -21,6 +21,8 @@ python3 router/views_router.py  # vistas apiladas con AppBar
 python3 layout.py
 python3 handlers.py
 python3 themes.py
+python3 draggable.py
+python3 control_references.py
 ```
 
 | Archivo | Tema |
@@ -31,6 +33,8 @@ python3 themes.py
 | [`layout.py`](layout.py) | `Row`, `Column`, `Stack`, `Row(wrap=True)` y `ResponsiveRow`. |
 | [`handlers.py`](handlers.py) | Manejadores de eventos: síncronos, `async`, `partial`, debounce, gestos y de página. |
 | [`themes.py`](themes.py) | `ft.Theme`: semilla, claro/oscuro/sistema, temas de componentes y subtemas. |
+| [`draggable.py`](draggable.py) | `Draggable` y `DragTarget`: tablero kanban, papelera y grupos. |
+| [`control_references.py`](control_references.py) | `ft.use_ref` / `ft.Ref`: foco, `scroll_to`, valores sin render y tareas cancelables. |
 
 ## fonts.py
 
@@ -149,3 +153,38 @@ Muestra:
   defecto sin tocar las vistas.
 - Paleta de roles del `ColorScheme` (`ft.Colors.PRIMARY`, `SURFACE_CONTAINER_HIGH`…).
 - Subtema local: `Container(theme=..., theme_mode=...)`.
+
+## draggable.py
+
+Arrastrar y soltar.
+
+Muestra:
+
+- `Draggable`: `group`, `data`, `content`, `content_when_dragging` (el hueco),
+  `content_feedback` (lo que viaja bajo el cursor), `affinity`,
+  `max_simultaneous_drags`, `on_drag_start` y `on_drag_complete`.
+- `DragTarget`: `group`, `on_will_accept` (con `e.accept`), `on_accept`
+  (con `e.src.data`), `on_leave` y resaltado mientras se arrastra encima.
+- Un tablero kanban: mover tarjetas entre columnas y a una papelera, con el
+  estado en `use_state` y funciones puras (`move`) para cambiarlo.
+- Grupos: dos fichas de grupos distintos que solo encajan en su propio hueco.
+
+Un `Draggable` solo lo acepta un `DragTarget` del mismo `group`.
+
+## control_references.py
+
+Referencias a controles y a valores.
+
+Muestra:
+
+- `ft.use_ref()` + `ref=` en un control: `.current` apunta al control construido
+  (también sirve `ft.Ref[ft.TextField]()`, que guarda una referencia débil).
+- Métodos imperativos con `await`: `TextField.focus()` y
+  `Column.scroll_to(scroll_key=..., offset=..., duration=..., curve=...)`, con
+  `key=ft.ScrollKey(...)` en cada fila. `ListView` no admite `scroll_to` por
+  clave porque construye sus elementos bajo demanda.
+- Valores en `use_ref`: cambiar `.current` no renderiza; sirve para contadores,
+  valores previos y para guardar la tarea de un cronómetro (`page.run_task`) y
+  cancelarla desde otro botón o al desmontar.
+- Regla práctica: lo que se ve va en `use_state`; la ref es para llamar métodos
+  del control y para valores internos.

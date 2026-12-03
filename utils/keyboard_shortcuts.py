@@ -54,7 +54,7 @@ def KeyboardShortcutsDemo() -> ft.Control:
     search = ft.use_ref()  # referencia al TextField para llamar a focus()
 
     # Cada atajo es una función; el manejador solo busca en la tabla.
-    def handle_key(e: ft.KeyboardEvent) -> None:
+    async def handle_key(e: ft.KeyboardEvent) -> None:
         mod = e.ctrl or e.meta  # Ctrl en Windows/Linux, Cmd en macOS
         set_last_key(
             "+".join(
@@ -80,7 +80,7 @@ def KeyboardShortcutsDemo() -> ft.Control:
             set_count(0)
         elif e.key == "K" and mod:
             if search.current:
-                search.current.focus()
+                await search.current.focus()  # focus() es una corrutina
         elif e.key == "D" and mod:
             set_dark(not dark)
         elif e.key == "?" or (e.key == "Slash" and e.shift):
