@@ -13,7 +13,7 @@ sys.path.insert(0, str(AQUI.parent))  # model.py, compartido por ambas interface
 sys.path.append(str(AQUI.parents[1] / "standard"))  # paquete Standard del repo (al final: standard/main.py no debe tapar el nuestro)
 
 import Standard as stx
-from model import User, generate_users
+from model import User, avatar_base64, generate_users
 
 APP_TITLE = "Cards · Perfiles de usuario"
 MIN_USUARIOS = 1
@@ -29,7 +29,7 @@ def UserCard(user: User) -> ft.Control:
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
             controls=[
                 ft.Image(
-                    src=user["avatar"],
+                    src=avatar_base64(user["avatar"]),
                     width=100,
                     height=140,
                     fit=ft.BoxFit.COVER,
@@ -139,4 +139,4 @@ def main(page: ft.Page) -> None:
 
 
 if __name__ == "__main__":
-    ft.run(main, assets_dir=str(AQUI.parent / "assets"))
+    ft.run(main)

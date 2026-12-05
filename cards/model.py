@@ -1,9 +1,13 @@
 """Generación de perfiles de usuario falsos"""
+import base64
 import random
+from functools import lru_cache
+from pathlib import Path
 from typing import TypedDict
 
 from faker import Faker
 
+ASSETS_DIR = Path(__file__).resolve().parent / "assets"
 AVATAR_COUNT = 6
 AVATARS = tuple(
     f"/{gender}_{index}.png"
@@ -16,6 +20,19 @@ class User(TypedDict):
     phone: str
     avatar: str
     address: str
+
+
+@lru_cache(maxsize=None)
+def avatar_base64(avatar: str) -> str:
+    """Contenido del PNG del avatar en base64, para ``ft.Image(src=...)``.
+
+    Se lee del disco en vez de servirlo con ``assets_dir``: así las imágenes cargan
+    igual con ``python3 main.py`` que con ``flet run``, en escritorio o web, desde
+    cualquier carpeta.
+    """
+    if avatar not in AVATARS:
+        raise ValueError("El avatar no pertenece al catálogo disponible.")
+    return base64.b64encode((ASSETS_DIR / avatar.lstrip("/")).read_bytes()).decode("ascii")
 
 
 def available_avatars(random_source: random.Random | None = None) -> list[str]:

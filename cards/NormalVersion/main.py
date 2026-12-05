@@ -8,7 +8,7 @@ import flet as ft
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI.parent))  # model.py, compartido por ambas interfaces
 
-from model import User, generate_users
+from model import User, avatar_base64, generate_users
 
 MIN_USUARIOS = 1
 MAX_USUARIOS = 12
@@ -27,7 +27,7 @@ def UserCard(user: User) -> ft.Control:
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
             controls=[
                 ft.Image(
-                    src=user["avatar"],
+                    src=avatar_base64(user["avatar"]),
                     width=100,
                     height=140,
                     fit=ft.BoxFit.COVER,
@@ -112,10 +112,11 @@ def main(page: ft.Page) -> None:
     page.title = "Cards · Perfiles de usuario"
     page.theme_mode = ft.ThemeMode.LIGHT
     page.window.width = 1200
+    page.scroll = ft.ScrollMode.AUTO
     page.window.alignment = ft.Alignment.CENTER
     page.horizontal_alignment = ft.CrossAxisAlignment.CENTER
     page.render(App)
 
 
 if __name__ == "__main__":
-    ft.run(main, assets_dir=str(AQUI.parent / "assets"))
+    ft.run(main)
