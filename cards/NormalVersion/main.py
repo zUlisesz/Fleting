@@ -1,11 +1,14 @@
 """Tarjetas de perfil con Flet 1.0: UI declarativa con componentes y hooks."""
 
+import sys
+from pathlib import Path
+
 import flet as ft
 
-try:
-    from .model import User, generate_users
-except ImportError:  # Permite ejecutar: python main.py desde esta carpeta.
-    from model import User, generate_users
+AQUI = Path(__file__).resolve().parent
+sys.path.insert(0, str(AQUI.parent))  # model.py, compartido por ambas interfaces
+
+from model import User, generate_users
 
 MIN_USUARIOS = 1
 MAX_USUARIOS = 12
@@ -115,4 +118,4 @@ def main(page: ft.Page) -> None:
 
 
 if __name__ == "__main__":
-    ft.run(main, assets_dir="assets")
+    ft.run(main, assets_dir=str(AQUI.parent / "assets"))
