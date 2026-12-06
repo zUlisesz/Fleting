@@ -6,6 +6,7 @@ import sqlite3
 
 import flet as ft
 
+from . import Standard as stx
 from .componentes import (
     ConfirmarBorrado,
     Distribucion,
@@ -39,7 +40,6 @@ def App(repo: Repositorio) -> ft.Control:
     filtros, set_filtros = ft.use_state(Filtros())
     estado, set_estado = ft.use_state(MENSAJE_INICIAL)
     por_borrar, set_por_borrar = ft.use_state(None)
-    oscuro, set_oscuro = ft.use_state(False)
 
     perfiles = ft.use_memo(repo.perfiles, [repo, revision_perfiles])
     movimientos, error_carga = ft.use_memo(
@@ -49,12 +49,6 @@ def App(repo: Repositorio) -> ft.Control:
 
     def actualizar() -> None:
         set_revision(lambda r: r + 1)
-
-    def cambiar_tema(activo: bool) -> None:
-        set_oscuro(activo)
-        page = ft.context.page
-        page.theme_mode = ft.ThemeMode.DARK if activo else ft.ThemeMode.LIGHT
-        page.update()
 
     def seleccionar_perfil(nuevo: int) -> None:
         try:
@@ -109,33 +103,40 @@ def App(repo: Repositorio) -> ft.Control:
         actualizar()
 
     return ft.SafeArea(
-        content=ft.Column(
-            controls=[
-                Encabezado(oscuro=oscuro, on_tema=cambiar_tema),
-                SelectorPerfil(
-                    perfiles, perfil_id, on_seleccionar=seleccionar_perfil, on_crear=crear_perfil
-                ),
-                ft.Text("Controla entradas y salidas de efectivo · demostración local · MXN"),
-                # ``key`` por perfil: al cambiar de perfil el formulario se reinicia.
-                FormularioMovimiento(on_guardar=guardar, key=f"formulario-{perfil_id}"),
-                ft.Text(estado),
-                ft.Divider(),
-                PanelFiltros(filtros, on_aplicar=aplicar_filtros),
-                ft.Text(f"Resultados: {filtros.etiqueta}"),
-                ft.Text(f"No se pudieron cargar los datos: {error_carga}", color=ft.Colors.RED_700,
-                        visible=bool(error_carga)),
-                PanelResumen(resumen),
-                ft.Text("Distribución por categoría", size=24),
-                Distribucion(resumen),
-                ft.Text("Movimientos", size=24),
-                TablaMovimientos(movimientos, on_eliminar=set_por_borrar),
-                ft.Text("Perfiles locales sin contraseña. No se conecta a cuentas bancarias.", size=12),
-                *(
-                    [ConfirmarBorrado(por_borrar, on_confirmar=borrar,
-                                      on_cancelar=lambda: set_por_borrar(None), key="borrar")]
-                    if por_borrar
-                    else []
-                ),
-            ]
+        content=ft.Container(
+            padding=ft.Padding.symmetric(horizontal=24, vertical=32),
+            content=ft.Column(
+                spacing=24,
+                horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
+                controls=[
+                    Encabezado(),
+                    stx.Text(
+                        "Controla entradas y salidas de efectivo · demostración local · MXN", color=stx.INK_2
+                    ),
+                    SelectorPerfil(
+                        perfiles, perfil_id, on_seleccionar=seleccionar_perfil, on_crear=crear_perfil
+                    ),
+                    # ``key`` por perfil: al cambiar de perfil el formulario se reinicia.
+                    FormularioMovimiento(on_guardar=guardar, key=f"formulario-{perfil_id}"),
+                    stx.Text(estado, 13, stx.MUTED),
+                    PanelFiltros(filtros, on_aplicar=aplicar_filtros),
+                    stx.Text(f"Resultados: {filtros.etiqueta}", 13, stx.MUTED),
+                    stx.Text(
+                        f"No se pudieron cargar los datos: {error_carga}",
+                        color=stx.ERROR,
+                        visible=bool(error_carga),
+                    ),
+                    PanelResumen(resumen),
+                    Distribucion(resumen),
+                    TablaMovimientos(movimientos, on_eliminar=set_por_borrar),
+                    stx.Text("Perfiles locales sin contraseña. No se conecta a cuentas bancarias.", 12, stx.MUTED),
+                    *(
+                        [ConfirmarBorrado(por_borrar, on_confirmar=borrar,
+                                          on_cancelar=lambda: set_por_borrar(None), key="borrar")]
+                        if por_borrar
+                        else []
+                    ),
+                ],
+            ),
         )
     )

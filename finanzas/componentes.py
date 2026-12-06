@@ -1,4 +1,4 @@
-"""Componentes declarativos de la interfaz de finanzas."""
+"""Componentes declarativos de la interfaz de finanzas (Estándar UI)."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ from datetime import date
 
 import flet as ft
 
+from . import Standard as stx
 from .dominio import (
     CATEGORIAS,
     CATEGORIAS_FILTRO,
@@ -19,48 +20,32 @@ from .dominio import (
     moneda_firmada,
 )
 
-VERDE = ft.Colors.GREEN_700
-ROJO = ft.Colors.RED_700
 COLUMNAS_TARJETA = {"xs": 12, "sm": 6, "md": 3}
 COLUMNAS_CAMPO = {"xs": 12, "md": 6}
+COLUMNAS_FILTRO = {"xs": 12, "md": 4}
 
 
-def opciones(valores: Sequence[str]) -> list[ft.DropdownOption]:
-    return [ft.DropdownOption(key=v, text=v) for v in valores]
+def campo(control: ft.Control, columnas: dict[str, int]) -> ft.Container:
+    """Un componente con estado no admite ``col``: se envuelve en un contenedor."""
+    return ft.Container(control, col=columnas)
 
 
-@ft.component
-def Rejilla(hijos: Sequence[ft.Control], *, columnas: dict[str, int]) -> ft.Control:
-    """``ResponsiveRow`` cuyos hijos ocupan ``columnas``.
-    ``col`` se aplica a un contenedor propio: ``ResponsiveRow`` lo lee de sus
-    hijos directos y un componente no lo expone.
-    """
-    return ft.ResponsiveRow(
-        spacing=16,
-        run_spacing=16,
-        controls=[ ft.Container(col=columnas, content=h) for h in hijos],
-    )
-
-
-# Encabezado y perfiles 
+# Encabezado y perfiles
 
 @ft.component
-def Encabezado(*, oscuro: bool, on_tema: Callable[[bool], None]) -> ft.Control:
+def Encabezado() -> ft.Control:
     return ft.Row(
         alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+        vertical_alignment=ft.CrossAxisAlignment.CENTER,
         controls=[
             ft.Row(
+                spacing=14,
                 controls=[
-                    ft.Icon(ft.Icons.ACCOUNT_BALANCE_WALLET, size=32),
-                    ft.Text("Balance", size=36, weight=ft.FontWeight.BOLD),
-                ]
+                    stx.IconBadge(ft.Icons.ACCOUNT_BALANCE_WALLET_ROUNDED),
+                    stx.Display("Balance", 32),
+                ],
             ),
-            ft.Switch(
-                value=oscuro,
-                thumb_icon=ft.Icons.SUNNY,
-                tooltip="Tema oscuro",
-                on_change=lambda e: on_tema(bool(e.control.value)),
-            ),
+            stx.DarkModeSwitch(),
         ],
     )
 
@@ -73,30 +58,45 @@ def SelectorPerfil(
     on_seleccionar: Callable[[int], None],
     on_crear: Callable[[str], bool],
 ) -> ft.Control:
-    """Dropdown de perfiles y alta de uno nuevo (``on_crear`` devuelve si tuvo éxito)."""
+    """Selector de perfiles y alta de uno nuevo (``on_crear`` devuelve si tuvo éxito)."""
     nombre, set_nombre = ft.use_state("")
+    reinicio, set_reinicio = ft.use_state(0)  # vacía el campo: ``Input`` guarda su propio valor
 
     def crear(_) -> None:
         if on_crear(nombre):
             set_nombre("")
+            set_reinicio(lambda r: r + 1)
 
-    return ft.Row(
-        wrap=True,
-        controls=[
-            ft.Dropdown(
-                label="Perfil",
-                value=str(perfil_id),
-                options=[ft.DropdownOption(key=str(i), text=n) for i, n in perfiles],
-                on_select=lambda e: on_seleccionar(int(e.control.value)),
-            ),
-            ft.TextField(
-                label="Nombre del nuevo perfil",
-                value=nombre,
-                max_length=80,
-                on_change=lambda e: set_nombre(e.control.value),
-            ),
-            ft.Button("Crear perfil", on_click=crear),
-        ],
+    return stx.Card(
+        ft.ResponsiveRow(
+            vertical_alignment=ft.CrossAxisAlignment.END,
+            controls=[
+                campo(
+                    # ``key`` por perfil: al crear uno nuevo el selector toma su valor.
+                    stx.Select(
+                        "Perfil",
+                        [stx.Option(str(i), n) for i, n in perfiles],
+                        str(perfil_id),
+                        on_change=lambda k: on_seleccionar(int(k)),
+                        key=f"perfil-{perfil_id}-{len(perfiles)}",
+                    ),
+                    {"xs": 12, "md": 4},
+                ),
+                campo(
+                    stx.Input(
+                        "Nombre del nuevo perfil",
+                        nombre,
+                        on_change=set_nombre,
+                        key=f"nuevo-perfil-{reinicio}",
+                    ),
+                    {"xs": 12, "md": 5},
+                ),
+                ft.Container(
+                    stx.Button("Crear perfil", "tonal", on_click=crear, icon=ft.Icons.PERSON_ADD_ALT_1_ROUNDED),
+                    col={"xs": 12, "md": 3},
+                ),
+            ],
+        ),
     )
 
 
@@ -114,48 +114,50 @@ def FormularioMovimiento(*, on_guardar: Callable[..., bool]) -> ft.Control:
     fecha, set_fecha = ft.use_state(lambda: date.today().isoformat())
     categoria, set_categoria = ft.use_state("Comida")
     tipo, set_tipo = ft.use_state("Gasto")
+    reinicio, set_reinicio = ft.use_state(0)
 
     def guardar(_) -> None:
         if on_guardar(fecha, concepto, categoria, tipo, importe):
             set_concepto("")
             set_importe("")
+            set_reinicio(lambda r: r + 1)
 
-    return ft.Card(
-        content=ft.Container(
-            padding=20,
-            content=ft.Column(
+    return stx.Card(
+        [
+            ft.ResponsiveRow(
+                spacing=16,
+                run_spacing=16,
                 controls=[
-                    ft.Text("Nuevo movimiento", size=22),
-                    ft.ResponsiveRow(
-                        controls=[
-                            ft.TextField(
-                                label="Concepto", value=concepto, max_length=80, col=COLUMNAS_CAMPO,
-                                on_change=lambda e: set_concepto(e.control.value),
-                            ),
-                            ft.TextField(
-                                label="Importe (MXN)", value=importe, hint_text="Ej. 120.50",
-                                helper="Sin separador de miles; máximo dos decimales",
-                                col=COLUMNAS_CAMPO,
-                                on_change=lambda e: set_importe(e.control.value),
-                            ),
-                            ft.TextField(
-                                label="Fecha (AAAA-MM-DD)", value=fecha, col=COLUMNAS_CAMPO,
-                                on_change=lambda e: set_fecha(e.control.value),
-                            ),
-                            ft.Dropdown(
-                                label="Categoría", value=categoria, options=opciones(CATEGORIAS),
-                                col=COLUMNAS_CAMPO, on_select=lambda e: set_categoria(e.control.value),
-                            ),
-                            ft.Dropdown(
-                                label="Tipo", value=tipo, options=opciones(TIPOS),
-                                col=COLUMNAS_CAMPO, on_select=lambda e: set_tipo(e.control.value),
-                            ),
-                        ]
+                    campo(
+                        stx.Input("Concepto", concepto, on_change=set_concepto, key=f"concepto-{reinicio}"),
+                        COLUMNAS_CAMPO,
                     ),
-                    ft.Button("Registrar movimiento", icon=ft.Icons.ADD, on_click=guardar),
-                ]
+                    campo(
+                        stx.Input(
+                            "Importe (MXN)",
+                            importe,
+                            hint="Ej. 120.50",
+                            prefix="$",
+                            helper="Sin separador de miles; máximo dos decimales",
+                            monospace=True,
+                            on_change=set_importe,
+                            key=f"importe-{reinicio}",
+                        ),
+                        COLUMNAS_CAMPO,
+                    ),
+                    campo(
+                        stx.Input(
+                            "Fecha (AAAA-MM-DD)", fecha, monospace=True, on_change=set_fecha, key="fecha"
+                        ),
+                        COLUMNAS_CAMPO,
+                    ),
+                    campo(stx.Select("Categoría", CATEGORIAS, categoria, on_change=set_categoria), COLUMNAS_CAMPO),
+                    campo(stx.Select("Tipo", TIPOS, tipo, on_change=set_tipo), COLUMNAS_CAMPO),
+                ],
             ),
-        )
+            stx.Button("Registrar movimiento", on_click=guardar, icon=ft.Icons.ADD_ROUNDED),
+        ],
+        heading="Nuevo movimiento",
     )
 
 
@@ -169,62 +171,61 @@ def PanelFiltros(
     mes, set_mes = ft.use_state(aplicados.mes)
     error, set_error = ft.use_state(None)
 
+    def cambiar_mes(valor: str) -> None:
+        set_mes(valor)
+        set_error(None)
+
     def aplicar(_) -> None:
         set_error(on_aplicar(Filtros(categoria, mes.strip(), tipo)))
 
-    return ft.Column(
-        controls=[
+    return stx.Card(
+        [
             ft.ResponsiveRow(
+                spacing=16,
+                run_spacing=16,
                 controls=[
-                    ft.Dropdown(
-                        label="Filtrar categoría", value=categoria, options=opciones(CATEGORIAS_FILTRO),
-                        col={"xs": 12, "md": 4}, on_select=lambda e: set_categoria(e.control.value),
+                    campo(
+                        stx.Select("Categoría", CATEGORIAS_FILTRO, categoria, on_change=set_categoria),
+                        COLUMNAS_FILTRO,
                     ),
-                    ft.Dropdown(
-                        label="Filtrar tipo", value=tipo, options=opciones(TIPOS_FILTRO),
-                        col={"xs": 12, "md": 4}, on_select=lambda e: set_tipo(e.control.value),
+                    campo(stx.Select("Tipo", TIPOS_FILTRO, tipo, on_change=set_tipo), COLUMNAS_FILTRO),
+                    campo(
+                        stx.Input(
+                            "Mes (AAAA-MM), vacío = todos",
+                            mes,
+                            hint="2026-09",
+                            monospace=True,
+                            validate=lambda _: error,
+                            on_change=cambiar_mes,
+                        ),
+                        COLUMNAS_FILTRO,
                     ),
-                    ft.TextField(
-                        label="Mes (AAAA-MM), vacío = todos", hint_text="2026-09", value=mes,
-                        error=error, col={"xs": 12, "md": 4},
-                        on_change=lambda e: set_mes(e.control.value),
-                    ),
-                ]
+                ],
             ),
-            ft.Button("Aplicar filtros", on_click=aplicar),
-        ]
+            stx.Button("Aplicar filtros", "secondary", on_click=aplicar, icon=ft.Icons.FILTER_ALT_ROUNDED),
+        ],
+        heading="Filtros",
     )
 
 
 # Resultados
 
 @ft.component
-def TarjetaResumen(titulo: str, valor: str, color: str | None = None) -> ft.Control:
-    return ft.Container(
-        padding=20,
-        border_radius=14,
-        bgcolor=ft.Colors.SURFACE_CONTAINER_HIGHEST,
-        content=ft.Column(
-            controls=[ft.Text(titulo), ft.Text(valor, size=28, weight=ft.FontWeight.BOLD, color=color)]
-        ),
-    )
-
-
-@ft.component
 def PanelResumen(resumen: Resumen) -> ft.Control:
-    return Rejilla(
-        [
-            TarjetaResumen("Ingresos · MXN", moneda(resumen.ingresos), VERDE, key="ingresos"),
-            TarjetaResumen("Gastos · MXN", moneda(resumen.gastos), ROJO, key="gastos"),
-            TarjetaResumen(
+    return ft.ResponsiveRow(
+        spacing=16,
+        run_spacing=16,
+        controls=[
+            stx.StatCard("Ingresos · MXN", moneda(resumen.ingresos), "ok", col=COLUMNAS_TARJETA),
+            stx.StatCard("Gastos · MXN", moneda(resumen.gastos), "error", col=COLUMNAS_TARJETA),
+            stx.StatCard(
                 "Saldo del filtro · MXN",
                 moneda_firmada(resumen.balance),
-                VERDE if resumen.balance >= 0 else ROJO,
-                key="saldo",
+                "hero",
+                col=COLUMNAS_TARJETA,
             ),
-            TarjetaResumen("Movimientos", str(resumen.cantidad), key="cantidad"),
+            stx.StatCard("Movimientos", str(resumen.cantidad), "neutral", col=COLUMNAS_TARJETA),
         ],
-        columnas=COLUMNAS_TARJETA,
     )
 
 
@@ -232,19 +233,18 @@ def PanelResumen(resumen: Resumen) -> ft.Control:
 def Distribucion(resumen: Resumen) -> ft.Control:
     """Barras con la proporción de cada «tipo · categoría» sobre el total filtrado."""
     if not resumen.total:
-        return ft.Text("Las proporciones aparecerán al registrar movimientos.")
+        return stx.Card(stx.Text("Las proporciones aparecerán al registrar movimientos.", color=stx.MUTED))
     ordenadas = sorted(resumen.categorias.items(), key=lambda par: par[1], reverse=True)
-    return ft.Column(
-        spacing=14,
-        controls=[
-            ft.Column(
-                controls=[
-                    ft.Text(f"{nombre} · {moneda(valor)} · {valor / resumen.total:.1%}"),
-                    ft.ProgressBar(value=valor / resumen.total),
-                ]
+    return stx.Card(
+        [
+            ft.Container(
+                stx.ProgressBar(valor / resumen.total, nombre, f"{moneda(valor)} · {valor / resumen.total:.1%}"),
+                key=nombre,
             )
             for nombre, valor in ordenadas
         ],
+        heading="Distribución por categoría",
+        spacing=18,
     )
 
 
@@ -253,38 +253,41 @@ def TablaMovimientos(
     movimientos: Sequence[Movimiento], *, on_eliminar: Callable[[Movimiento], None]
 ) -> ft.Control:
     if not movimientos:
-        return ft.Text("No hay movimientos para estos filtros.")
-
-    def fila(m: Movimiento) -> ft.DataRow:
-        signo, color = ("+", VERDE) if m.es_ingreso else ("-", ROJO)
-        return ft.DataRow(
-            cells=[
-                ft.DataCell(ft.Text(m.fecha)),
-                ft.DataCell(ft.Text(m.concepto)),
-                ft.DataCell(ft.Text(m.categoria)),
-                ft.DataCell(ft.Text(m.tipo)),
-                ft.DataCell(ft.Text(f"{signo}{moneda(m.centavos)}", color=color)),
-                ft.DataCell(
-                    ft.IconButton(
-                        ft.Icons.DELETE_OUTLINE,
-                        tooltip="Eliminar movimiento",
-                        on_click=lambda _, m=m: on_eliminar(m),
-                    )
-                ),
-            ]
+        return stx.Card(
+            stx.Text("No hay movimientos para estos filtros.", color=stx.MUTED), heading="Movimientos"
         )
 
-    return ft.Row(
-        scroll=ft.ScrollMode.AUTO,
-        controls=[
-            ft.DataTable(
-                columns=[
-                    ft.DataColumn(ft.Text(t))
-                    for t in ("Fecha", "Concepto", "Categoría", "Tipo", "MXN", "Acción")
-                ],
-                rows=[fila(m) for m in movimientos],
-            )
-        ],
+    def fila(m: Movimiento) -> dict:
+        signo, color = ("+", stx.OK) if m.es_ingreso else ("-", stx.ERROR)
+        return {
+            "fecha": m.fecha,
+            "concepto": m.concepto,
+            "categoria": m.categoria,
+            "tipo": m.tipo,
+            "importe": stx.Mono(f"{signo}{moneda(m.centavos)}", 13, color, no_wrap=True),
+            "accion": stx.IconButton(
+                ft.Icons.DELETE_OUTLINE_ROUNDED,
+                "plain",
+                on_click=lambda _, m=m: on_eliminar(m),
+                tooltip="Eliminar movimiento",
+                size=40,
+            ),
+        }
+
+    return stx.Card(
+        stx.DataTable(
+            [
+                stx.TableColumn("fecha", "Fecha", mono=True),
+                stx.TableColumn("concepto", "Concepto"),
+                stx.TableColumn("categoria", "Categoría"),
+                stx.TableColumn("tipo", "Tipo"),
+                stx.TableColumn("importe", "MXN", numeric=True),
+                stx.TableColumn("accion", "Acción"),
+            ],
+            [fila(m) for m in movimientos],
+        ),
+        heading="Movimientos",
+        padding=8,
     )
 
 
@@ -294,14 +297,15 @@ def ConfirmarBorrado(
 ) -> ft.Control:
     """Diálogo modal visible mientras el componente esté montado."""
     ft.use_dialog(
-        ft.AlertDialog(
-            modal=True,
-            title=ft.Text("¿Eliminar este movimiento?"),
-            content=ft.Text(f"{movimiento.concepto} · {moneda(movimiento.centavos)}"),
+        stx.Modal(
+            "¿Eliminar este movimiento?",
+            f"{movimiento.concepto} · {moneda(movimiento.centavos)}",
             actions=[
-                ft.TextButton("Cancelar", on_click=lambda _: on_cancelar()),
-                ft.TextButton("Eliminar", on_click=lambda _: on_confirmar()),
+                stx.Button("Cancelar", "secondary", on_click=lambda _: on_cancelar()),
+                stx.Button("Eliminar", "danger", on_click=lambda _: on_confirmar()),
             ],
+            icon=ft.Icons.DELETE_OUTLINE_ROUNDED,
+            on_dismiss=lambda _: on_cancelar(),
         )
     )
     return ft.Container(visible=False)

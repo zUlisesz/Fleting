@@ -1,6 +1,6 @@
 # Balance · Flujo de efectivo personal
 
-Demostración de Flet 1.0 para registrar ingresos y gastos en MXN, consultar el saldo, filtrar por categoría, tipo y mes, comparar categorías con barras y eliminar registros con confirmación. Almacenamiento SQLite local con importes en centavos enteros. La interfaz es declarativa (`@ft.component`, `ft.use_state`, `ft.use_memo`, `ft.use_dialog`) y se monta con `page.render(App, repo)`.
+Demostración de Flet 1.0 para registrar ingresos y gastos en MXN, consultar el saldo, filtrar por categoría, tipo y mes, comparar categorías con barras y eliminar registros con confirmación. Almacenamiento SQLite local con importes en centavos enteros. La interfaz usa el **Estándar UI** (`Standard/`, v0.1.0b1, copiada del repo; tema claro/oscuro con el interruptor «Modo oscuro») y es declarativa (`@ft.component`, `ft.use_state`, `ft.use_memo`, `ft.use_dialog`) y se monta con `page.render(App, repo)`.
 
 ## Ejecutar
 
@@ -26,9 +26,10 @@ python3 -m finanzas.main
 
 - `dominio.py`: reglas puras (sin Flet ni SQL): conversión de importes con `Decimal`, validaciones, `Filtros`, `Movimiento` y `Resumen`.
 - `repositorio.py`: SQLite, perfiles, migración desde la tabla antigua `gastos` y `ruta_por_defecto()`. Los métodos reciben el `perfil_id`; el repositorio no guarda selección.
+- `Standard/`: copia del Estándar UI (`from . import Standard as stx`); no editar aquí, se actualiza desde `standard/Standard/`.
 - `componentes.py`: componentes de presentación (formulario, filtros, tarjetas, barras, tabla, diálogo de borrado).
 - `app.py`: componente raíz `App`, con el estado de la pantalla.
-- `main.py`: configuración de la página y arranque.
+- `main.py`: `stx.setup_page` y arranque.
 - `tests/`: dominio, repositorio y renderizado de la interfaz sin ventana.
 
 ## Reglas
