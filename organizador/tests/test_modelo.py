@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from organizador.modelo import PRIORIDADES, Repositorio, Tarea, validar
+from modelo import PRIORIDADES, Repositorio, Tarea, validar
 
 
 class ValidarTests(unittest.TestCase):

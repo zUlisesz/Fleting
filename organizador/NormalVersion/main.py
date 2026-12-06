@@ -1,12 +1,15 @@
 """Organizador personal con Flet (UI imperativa).
 
-    python3 -m organizador.main        # desde la carpeta que contiene `organizador/`
+    python3 main.py        # desde esta carpeta, o: flet run
 """
-import os
 from pathlib import Path
 import sqlite3
+import sys
 import flet as ft
-from .modelo import PRIORIDADES, Repositorio
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # modelo.py, compartido por ambas interfaces
+
+from modelo import ESTADOS, PRIORIDADES, Repositorio, ruta_por_defecto
 
 
 def main(page: ft.Page):
@@ -15,9 +18,8 @@ def main(page: ft.Page):
     page.scroll = ft.ScrollMode.AUTO
     page.theme = ft.Theme(color_scheme_seed=ft.Colors.INDIGO)
     page.theme_mode = ft.ThemeMode.LIGHT
-    ruta = Path(os.environ.get("FLET_CURSO_DATA_DIR", str(Path.home() / ".flet_curso"))) / "organizador.sqlite3"
     try:
-        repo = Repositorio(ruta)
+        repo = Repositorio(ruta_por_defecto())
     except (OSError, sqlite3.Error) as error:
         page.add(ft.Text(f"No se pudo abrir el almacenamiento: {error}"))
         return
@@ -25,7 +27,7 @@ def main(page: ft.Page):
     titulo = ft.TextField(label="¿Qué necesitas hacer?", hint_text="Ej. Preparar la práctica de Python", max_length=80)
     prioridad = ft.Dropdown(label="Prioridad", value="Media", options=[ft.DropdownOption(key=p, text=p) for p in PRIORIDADES])
     consulta = ft.TextField(label="Buscar tareas", prefix_icon=ft.Icons.SEARCH)
-    filtro = ft.Dropdown(label="Mostrar", value="Todas", options=[ft.DropdownOption(key=x, text=x) for x in ("Todas", "Pendientes", "Completadas")])
+    filtro = ft.Dropdown(label="Mostrar", value="Todas", options=[ft.DropdownOption(key=x, text=x) for x in ESTADOS])
     lista = ft.Column(spacing=8)
     metricas = ft.ResponsiveRow()
     progreso = ft.ProgressBar(value=0)

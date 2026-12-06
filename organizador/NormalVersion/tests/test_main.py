@@ -7,7 +7,7 @@ from unittest.mock import MagicMock, patch
 
 import flet as ft
 
-from organizador.main import main
+from main import main
 
 
 def walk(control):

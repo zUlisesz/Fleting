@@ -20,7 +20,7 @@ Además, el repositorio contiene a propósito **dos estilos de interfaz** (imper
 | [`newton/`](newton/) | Método de Newton para funciones de dos variables, con superficie 3D. | declarativo | 1.0.3 |
 | [`recetario/`](recetario/) | Recetas, ingredientes y pasos con MySQL. | declarativo | 1.0.3 |
 | [`cajero/`](cajero/) | Cajero automático con teclado virtual y entrega exacta de billetes. | imperativo | 1.0.3 |
-| [`organizador/`](organizador/) | Lista de tareas con búsqueda, filtros y SQLite. | imperativo | 1.0.3 |
+| [`organizador/`](organizador/) | Lista de tareas con búsqueda, filtros y SQLite, en dos interfaces: nativa imperativa (`NormalVersion/`) y con el Estándar UI declarativa (`StandardVersion/`). | imperativo / declarativo | 1.0.3 |
 | [`sudoku/`](sudoku/) | Sudoku 3×3 con intentos y temporizador. | imperativo | 1.0.3 |
 | [`tabla-periodica/`](tabla-periodica/) | Los 118 elementos, configuración electrónica y dopaje. | imperativo | 1.0.3 |
 
@@ -54,7 +54,7 @@ cd tabla-periodica && flet run src/main.py  # o: flet run --web src/main.py
 
 python3 -m finanzas.main                    # estos dos usan imports relativos
 python3 -m newton.main                      # y se ejecutan como paquete
-python3 -m organizador.app
+cd organizador/NormalVersion && python3 main.py      # o StandardVersion (usa ../../standard)
 ```
 
 En los proyectos con `main.py` también sirve `flet run` (con `-r` para recarga en vivo).
@@ -68,7 +68,9 @@ python3 -m unittest discover -s cajero/tests -t .
 python3 -m unittest discover -s components/tests -t .
 python3 -m unittest discover -s finanzas/tests -t .
 python3 -m unittest discover -s newton/tests -t .
-python3 -m unittest discover -s organizador/tests -t .
+(cd organizador   && python3 -m unittest discover -s tests -t .)                    # lógica compartida
+(cd organizador/NormalVersion   && python3 -m unittest discover -s tests -t .)
+(cd organizador/StandardVersion && python3 -m unittest discover -s tests -t .)
 (cd cards         && python3 -m unittest discover -s tests -t .)                    # lógica compartida
 (cd cards/NormalVersion   && python3 -m unittest discover -s tests -t .)
 (cd cards/StandardVersion && python3 -m unittest discover -s tests -t .)

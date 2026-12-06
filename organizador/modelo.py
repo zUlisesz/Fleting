@@ -1,10 +1,18 @@
 """Reglas y persistencia del organizador; no depende de Flet."""
 from contextlib import contextmanager
 from dataclasses import dataclass
+import os
 from pathlib import Path
 import sqlite3
 
 PRIORIDADES = ("Baja", "Media", "Alta")
+ESTADOS = ("Todas", "Pendientes", "Completadas")
+
+
+def ruta_por_defecto() -> Path:
+    """Base SQLite compartida por ambas interfaces; ``FLET_CURSO_DATA_DIR`` cambia la carpeta."""
+    return Path(os.environ.get("FLET_CURSO_DATA_DIR", str(Path.home() / ".flet_curso"))) / "organizador.sqlite3"
+
 
 @dataclass(frozen=True)
 class Tarea:
@@ -44,7 +52,7 @@ class Repositorio:
             con.close()
 
     def listar(self, consulta="", estado="Todas") -> list[Tarea]:
-        if estado not in ("Todas", "Pendientes", "Completadas"):
+        if estado not in ESTADOS:
             raise ValueError("Filtro desconocido.")
         with self.conexion() as con:
             filas = con.execute("SELECT id, titulo, prioridad, completada FROM tareas ORDER BY id DESC").fetchall()

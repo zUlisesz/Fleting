@@ -1,6 +1,8 @@
 """Renderiza la interfaz sin abrir una ventana."""
 
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -21,7 +23,10 @@ class AppRenderTests(unittest.TestCase):
         self.repo = Repositorio(Path(self._tmp.name) / "finanzas.sqlite3")
 
     def textos(self) -> list[str]:
-        return [c.value for c in render(App, self.repo) if isinstance(c, ft.Text)]
+        page = SimpleNamespace(theme_mode=ft.ThemeMode.LIGHT)
+        with patch("flet.context", SimpleNamespace(page=page)):
+            controles = render(App, self.repo)
+        return [c.value for c in controles if isinstance(c, ft.Text)]
 
     def test_empty_profile_shows_empty_states(self) -> None:
         textos = self.textos()

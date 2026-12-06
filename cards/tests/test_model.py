@@ -1,6 +1,8 @@
 import unittest
 
-from model import AVATARS, generate_users, make_user
+import base64
+
+from model import AVATARS, avatar_base64, generate_users, make_user
 
 
 class GenerateUsersTests(unittest.TestCase):
@@ -21,6 +23,15 @@ class GenerateUsersTests(unittest.TestCase):
     def test_unknown_avatar_is_rejected(self):
         with self.assertRaises(ValueError):
             make_user("/otro.png", None)
+
+    def test_every_avatar_is_a_readable_png(self):
+        for avatar in AVATARS:
+            with self.subTest(avatar=avatar):
+                self.assertEqual(base64.b64decode(avatar_base64(avatar))[:8], b"\x89PNG\r\n\x1a\n")
+
+    def test_avatar_base64_rejects_paths_outside_the_catalog(self):
+        with self.assertRaises(ValueError):
+            avatar_base64("/../model.py")
 
 
 if __name__ == "__main__":
