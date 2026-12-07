@@ -9,6 +9,7 @@ Aplicación de escritorio para gestionar recetas, ingredientes y pasos de prepar
 - Buscar recetas por título.
 - Errores de validación y de base de datos mostrados en la propia interfaz: dentro del diálogo, en un aviso o en una pantalla con **Reintentar** si MySQL no responde.
 - Interfaz, servicios, repositorios y dominio separados; la lógica se prueba sin MySQL ni ventana.
+- Una sola lógica y **dos interfaces** declarativas: nativa (`NormalVersion/`) y con el **Estándar UI** (`StandardVersion/`, `import Standard as stx`, carpeta `standard/` del repo), esta con modo claro y oscuro.
 
 ## Requisitos
 
@@ -44,39 +45,42 @@ Ejecuta después el contenido de `schema.sql` en esa base de datos.
 Desde la carpeta `recetario`, con el entorno virtual activado:
 
 ```bash
-python3 main.py
-# o, con recarga en vivo:
-flet run -r
+cd NormalVersion   && python3 main.py     # o: flet run
+cd StandardVersion && python3 main.py
 ```
+
+Cada `main.py` añade `recetario/` al `sys.path` para importar `database`, `domain`, `repositories` y `services`; el `.env` se sigue leyendo de `recetario/.env`. `StandardVersion` no lleva copia del estándar: añade `../../standard` al `sys.path` y solo funciona dentro de este repositorio.
 
 ## Pruebas
 
-Desde la carpeta `recetario`. Los repositorios y la conexión se simulan, así que no se necesita MySQL:
+Los repositorios y la conexión se simulan, así que no se necesita MySQL. Desde `recetario/`:
 
 ```bash
-python3 -m unittest discover -s tests -t . -v
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -t . -v             # lógica compartida
+(cd NormalVersion   && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -t .)
+(cd StandardVersion && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -t .)
 ```
 
 ## Estructura
 
 ```text
 recetario/
-├── main.py            # Punto de entrada: configura la ventana y llama a page.render(App, servicio)
-├── ui/                # Interfaz declarativa (componentes y hooks de Flet)
-│   ├── app.py         # App: estado, carga de datos, acciones y diálogos abiertos
-│   ├── sidebar.py     # Buscador y lista de recetas
-│   ├── detail.py      # Detalle: encabezado, ingredientes y pasos
-│   ├── dialogs.py     # Diálogos de captura y confirmación
-│   ├── widgets.py     # Toast, tarjeta de sección, contador, aviso vacío
-│   └── theme.py       # Colores y medidas
-├── services/          # RecipeService: validación y casos de uso
-├── repositories/      # Una clase por tabla; solo SQL y mapeo a modelos
-├── domain/            # Modelos pydantic: Recipe, RecipeDetail, Ingredient, Instruction…
 ├── database/          # Conexión (config.py) y consultas (query.py, StorageError)
-├── tests/
+├── domain/            # Modelos pydantic: Recipe, RecipeDetail, Ingredient, Instruction…
+├── repositories/      # Una clase por tabla; solo SQL y mapeo a modelos
+├── services/          # RecipeService: validación y casos de uso
+├── tests/             # Pruebas de la lógica (database, domain, service)
 ├── schema.sql         # Esquema de las tablas
 ├── requirements.txt
-└── .env.example       # Plantilla de configuración local
+├── .env.example       # Plantilla de configuración local
+├── NormalVersion/
+│   ├── main.py        # Punto de entrada: configura la ventana y llama a page.render(App, servicio)
+│   ├── ui/            # app, sidebar, detail, dialogs, widgets y theme (colores y medidas)
+│   └── tests/         # render.py + pruebas de componentes
+└── StandardVersion/
+    ├── main.py        # Igual, con stx.setup_page
+    ├── ui/            # las mismas piezas con el estándar (sin theme.py: los colores son roles del tema)
+    └── tests/
 ```
 
 ### Capas
@@ -84,13 +88,14 @@ recetario/
 - **`database`**: abre una conexión por consulta y traduce los errores del driver a `StorageError`. Expone `fetch_all`, `fetch_one` y `execute`.
 - **`repositories`**: cada método es una consulta y devuelve modelos tipados (`Recipe`, `IngredientLine`…).
 - **`services.RecipeService`**: recibe sus repositorios en el constructor (`create_service()` arma los de MySQL), normaliza y valida los textos y lanza `ValueError` con mensajes aptos para el usuario.
-- **`ui`**: solo conoce el servicio; no hay SQL ni acceso a la base.
+- **`ui`** (en cada versión): solo conoce el servicio; no hay SQL ni acceso a la base.
 
 ### Interfaz declarativa
 
 - `App(service)` guarda el estado con `ft.use_state` (recetario cargado, selección, búsqueda, diálogo abierto y aviso) y deriva el resto: la receta seleccionada, la lista filtrada y el detalle (`ft.use_memo`, que se recalcula al subir `revision` tras cada cambio).
 - Los diálogos y el aviso son componentes que usan `ft.use_dialog`: se muestran mientras están montados y desaparecen al desmontarse. Si el formulario falla (`ValueError`/`StorageError`), el mensaje aparece en el diálogo y este sigue abierto.
 - `page.render(App, create_service())` monta la aplicación.
+- En `StandardVersion` solo `App`, los diálogos y `Toast` son `@ft.component`; el resto son funciones del estándar. Los formularios usan `ft.TextField` nativo dentro de un `AlertDialog` con la forma de `stx.Modal` (que solo admite texto), y la lista de recetas usa `stx.ListItem`.
 
 ## Cambios de la migración a Flet 1.0.3
 

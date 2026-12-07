@@ -1,9 +1,14 @@
 """Recetario Personal: UI declarativa con Flet 1.0 (componentes, hooks y ``page.render``).
 
-    python3 main.py        # desde la carpeta recetario, o: flet run
+    python3 main.py        # desde esta carpeta, o: flet run
 """
 
+import sys
+from pathlib import Path
+
 import flet as ft
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # database, domain, repositories y services, compartidos por ambas interfaces
 
 from services import create_service
 from ui.app import App
