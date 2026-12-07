@@ -1,14 +1,20 @@
-"""Gestor de archivos con Flet 1.0: UI declarativa (componentes + hooks).
-    python3 main.py        # o: flet run main.py.  # o: flet run
+"""Gestor de archivos con el Estándar UI (``import Standard as stx``), Flet 1.0.3 declarativo.
+    python3 main.py        # desde esta carpeta, o: flet run
 """
 
 from __future__ import annotations
 
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
 import flet as ft
 
+AQUI = Path(__file__).resolve().parent
+sys.path.insert(0, str(AQUI.parent))  # shell.py, compartido por ambas interfaces
+sys.path.append(str(AQUI.parents[1] / "standard"))  # paquete Standard del repo (al final: standard/main.py no debe tapar el nuestro)
+
+import Standard as stx
 from shell import Shell
 from ui import (
     ConfirmDeleteDialog,
@@ -16,7 +22,6 @@ from ui import (
     EntryRow,
     Header,
     LocationBar,
-    MUTED,
     NameDialog,
     Notice,
     SearchBar,
@@ -62,6 +67,7 @@ def App() -> ft.Control:
     shell, _ = ft.use_state(Shell)
     revision, set_revision = ft.use_state(0)  # sube tras cambiar el disco
     query, set_query = ft.use_state("")
+    search_epoch, set_search_epoch = ft.use_state(0)  # otra ``key`` reinicia el campo, que guarda su texto
     action, set_action = ft.use_state(None)  # NewFolder | Rename | Delete | None
     notice, set_notice = ft.use_state(None)
 
@@ -78,6 +84,10 @@ def App() -> ft.Control:
     def close() -> None:
         set_action(None)
 
+    def clear_search() -> None:
+        set_query("")
+        set_search_epoch(lambda n: n + 1)
+
     def go(route: str) -> None:
         """Cambia de carpeta; la búsqueda se reinicia porque su alcance cambia."""
         try:
@@ -85,7 +95,7 @@ def App() -> ft.Control:
         except (OSError, ValueError) as error:
             notify(f"No se pudo abrir la carpeta: {error}", error=True)
             return
-        set_query("")
+        clear_search()
         refresh()
 
     def go_up() -> None:
@@ -128,7 +138,6 @@ def App() -> ft.Control:
                 on_open=go,
                 on_rename=lambda name: set_action(Rename(name)),
                 on_delete=lambda name: set_action(Delete(name)),
-                key=path.name,
             )
             for path in listing.entries
         ]
@@ -161,39 +170,39 @@ def App() -> ft.Control:
             key=f"delete-{action.name}",
         )
 
+    panel = stx.Surface(
+        ft.Column(
+            spacing=12,
+            expand=True,
+            controls=[
+                LocationBar(
+                    str(shell.cwd),
+                    can_go_up=shell.can_go_up(),
+                    on_up=go_up,
+                    on_refresh=refresh,
+                ),
+                SearchBar(
+                    query,
+                    on_change=set_query,
+                    on_new_folder=lambda: set_action(NewFolder()),
+                    on_clear=clear_search,
+                    key=f"search-{search_epoch}",
+                ),
+                ft.ListView(spacing=8, expand=True, controls=body),
+                stx.Text(status_text(listing, query), 12, stx.MUTED),
+            ],
+        ),
+        expand=True,
+        padding=20,
+    )
+
     return ft.Column(
         width=820,
         expand=True,
-        spacing=16,
+        spacing=20,
         controls=[
             Header(),
-            ft.Card(
-                expand=True,
-                content=ft.Container(
-                    padding=16,
-                    expand=True,
-                    content=ft.Column(
-                        spacing=10,
-                        expand=True,
-                        controls=[
-                            LocationBar(
-                                str(shell.cwd),
-                                can_go_up=shell.can_go_up(),
-                                on_up=go_up,
-                                on_refresh=refresh,
-                            ),
-                            SearchBar(
-                                query,
-                                on_change=set_query,
-                                on_new_folder=lambda: set_action(NewFolder()),
-                            ),
-                            ft.Divider(),
-                            ft.ListView(spacing=6, expand=True, controls=body),
-                            ft.Text(status_text(listing, query), size=12, color=MUTED),
-                        ],
-                    ),
-                ),
-            ),
+            panel,
             # Diálogo y aviso: visibles solo mientras estén montados.
             *([overlay] if overlay else []),
             *([Toast(notice, on_dismiss=lambda: set_notice(None), key="toast")] if notice else []),
@@ -202,10 +211,8 @@ def App() -> ft.Control:
 
 
 def main(page: ft.Page) -> None:
-    page.title = "Gestor de archivos"
+    stx.setup_page(page, "Gestor de archivos")
     page.padding = 24
-    page.theme = ft.Theme(color_scheme_seed=ft.Colors.TEAL)
-    page.theme_mode = ft.ThemeMode.LIGHT
     page.horizontal_alignment = ft.CrossAxisAlignment.CENTER
     page.window.width = 900
     page.window.height = 760
