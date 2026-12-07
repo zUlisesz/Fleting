@@ -15,10 +15,10 @@ Además, el repositorio contiene a propósito **dos estilos de interfaz** (imper
 | [`components/`](components/) | Biblioteca de componentes reutilizables (átomos y galería). | declarativo | 1.0.3 |
 | [`standard/`](standard/) | Estándar UI: tema claro/oscuro y componentes para los controles nativos de Flet. | declarativo | 1.0.3 |
 | [`utils/`](utils/) | Casos de uso sueltos de utilidades de Flet (fonts, atajos de teclado…), un archivo por caso. | declarativo | 1.0.3 |
-| [`files-manager/`](files-manager/) | Explorador de carpetas con búsqueda limitada a la carpeta actual. | declarativo | 1.0.3 |
+| [`files-manager/`](files-manager/) | Explorador de carpetas con búsqueda limitada a la carpeta actual, en dos interfaces: nativa (`NormalVersion/`) y con el Estándar UI (`StandardVersion/`). | declarativo | 1.0.3 |
 | [`finanzas/`](finanzas/) | Ingresos y gastos por perfil, con SQLite. | declarativo | 1.0.3 |
-| [`newton/`](newton/) | Método de Newton para funciones de dos variables, con superficie 3D. | declarativo | 1.0.3 |
-| [`recetario/`](recetario/) | Recetas, ingredientes y pasos con MySQL. | declarativo | 1.0.3 |
+| [`newton/`](newton/) | Método de Newton para funciones de dos variables, con superficie 3D, en dos interfaces: nativa (`NormalVersion/`) y con el Estándar UI (`StandardVersion/`). | declarativo | 1.0.3 |
+| [`recetario/`](recetario/) | Recetas, ingredientes y pasos con MySQL, en dos interfaces: nativa (`NormalVersion/`) y con el Estándar UI (`StandardVersion/`). | declarativo | 1.0.3 |
 | [`cajero/`](cajero/) | Cajero automático con teclado virtual y entrega exacta de billetes. | imperativo | 1.0.3 |
 | [`organizador/`](organizador/) | Lista de tareas con búsqueda, filtros y SQLite, en dos interfaces: nativa imperativa (`NormalVersion/`) y con el Estándar UI declarativa (`StandardVersion/`). | imperativo / declarativo | 1.0.3 |
 | [`sudoku/`](sudoku/) | Sudoku 3×3 con intentos y temporizador. | imperativo | 1.0.3 |
@@ -46,15 +46,15 @@ cd cards/NormalVersion && python3 main.py            # o StandardVersion (usa ..
 cd utils && python3 fonts.py   # o keyboard_shortcuts.py
 cd components && python3 main.py
 cd standard && python3 main.py
-cd files-manager && python3 main.py
-cd recetario && python3 main.py             # requiere MySQL y .env, ver su README
+cd files-manager/NormalVersion && python3 main.py     # o StandardVersion (usa ../../standard)
+cd recetario/NormalVersion && python3 main.py        # o StandardVersion (usa ../../standard); requiere MySQL y .env, ver su README
 cd cajero && python3 main.py
 cd sudoku && python3 main.py
 cd tabla-periodica && flet run src/main.py  # o: flet run --web src/main.py
 
-python3 -m finanzas.main                    # estos dos usan imports relativos
-python3 -m newton.main                      # y se ejecutan como paquete
+python3 -m finanzas.main                    # usa imports relativos (desde la raíz)
 cd organizador/NormalVersion && python3 main.py      # o StandardVersion (usa ../../standard)
+cd newton/NormalVersion && python3 main.py           # o StandardVersion (usa ../../standard)
 ```
 
 En los proyectos con `main.py` también sirve `flet run` (con `-r` para recarga en vivo).
@@ -67,7 +67,9 @@ Cada proyecto documenta su comando en su README. Desde la raíz del repositorio:
 python3 -m unittest discover -s cajero/tests -t .
 python3 -m unittest discover -s components/tests -t .
 python3 -m unittest discover -s finanzas/tests -t .
-python3 -m unittest discover -s newton/tests -t .
+(cd newton        && python3 -m unittest discover -s tests -t .)                    # lógica compartida
+(cd newton/NormalVersion   && python3 -m unittest discover -s tests -t .)
+(cd newton/StandardVersion && python3 -m unittest discover -s tests -t .)
 (cd organizador   && python3 -m unittest discover -s tests -t .)                    # lógica compartida
 (cd organizador/NormalVersion   && python3 -m unittest discover -s tests -t .)
 (cd organizador/StandardVersion && python3 -m unittest discover -s tests -t .)
@@ -75,8 +77,12 @@ python3 -m unittest discover -s newton/tests -t .
 (cd cards/NormalVersion   && python3 -m unittest discover -s tests -t .)
 (cd cards/StandardVersion && python3 -m unittest discover -s tests -t .)
 python3 -m unittest sudoku.tests.test_algoritmo
-(cd files-manager && python3 -m unittest discover -s tests -t .)
-(cd recetario     && python3 -m unittest discover -s tests -t .)
+(cd files-manager && python3 -m unittest discover -s tests -t .)                    # lógica compartida
+(cd files-manager/NormalVersion   && python3 -m unittest discover -s tests -t .)
+(cd files-manager/StandardVersion && python3 -m unittest discover -s tests -t .)
+(cd recetario     && python3 -m unittest discover -s tests -t .)                    # lógica compartida
+(cd recetario/NormalVersion   && python3 -m unittest discover -s tests -t .)
+(cd recetario/StandardVersion && python3 -m unittest discover -s tests -t .)
 (cd standard      && python3 -m unittest discover -s tests -t .)
 (cd suma-binaria  && python3 -m unittest discover -s tests -t .)                    # lógica compartida
 (cd suma-binaria/NormalVersion   && python3 -m unittest discover -s tests -t .)

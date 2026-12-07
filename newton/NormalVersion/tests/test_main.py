@@ -4,8 +4,8 @@ import unittest
 
 import flet as ft
 
-from newton.analysis import Analysis, Line, analyze
-from newton.main import App, ChartPanel, LogPanel, ProblemForm, main
+from analysis import Analysis, Line, analyze
+from main import App, ChartPanel, LogPanel, ProblemForm, main
 
 from .render import render
 

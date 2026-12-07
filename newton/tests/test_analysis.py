@@ -1,8 +1,8 @@
 import unittest
 
-from newton.analysis import Analysis, Line, analyze, iteration_log, status_line
-from newton.optimizer import solve_newton
-from newton.plotting import render_surface
+from analysis import Analysis, Line, analyze, iteration_log, status_line
+from optimizer import solve_newton
+from plotting import render_surface
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 

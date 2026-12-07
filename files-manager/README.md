@@ -2,12 +2,22 @@
 
 Aplicación local de Flet 1.0 para explorar una carpeta, buscar elementos por nombre, crear subcarpetas, renombrar y eliminar con confirmación. La interfaz es declarativa (`@ft.component`, `ft.use_state`, `ft.use_memo`, `ft.use_dialog`) y se monta con `page.render(App)`.
 
+Una sola lógica (`shell.py`) y **dos interfaces** declarativas con Flet 1.0.3:
+
+| Carpeta | Interfaz |
+| ------- | -------- |
+| `NormalVersion/` | Controles nativos de Flet con tema Material (teal). |
+| `StandardVersion/` | Controles del **Estándar UI** (`import Standard as stx`, carpeta `standard/` del repo), con modo claro y oscuro. |
+
 ## Ejecutar
 
 ```bash
 pip install -r requirements.txt
-python3 main.py        # o: flet run main.py    # o: flet run
+cd NormalVersion   && python3 main.py     # o: flet run
+cd StandardVersion && python3 main.py
 ```
+
+Cada `main.py` añade `files-manager/` al `sys.path` para importar `shell`. `StandardVersion` no lleva copia del estándar: añade `../../standard` al `sys.path` y solo funciona dentro de este repositorio.
 
 ## Buscador
 
@@ -26,15 +36,28 @@ La carpeta inicial es el límite de navegación de la sesión. La aplicación pe
 
 ## Estructura
 
-- `main.py`: componente `App` (estado y acciones) y punto de entrada.
-- `ui.py`: componentes de presentación (`Header`, `LocationBar`, `SearchBar`, `EntryRow`, diálogos y aviso).
-- `shell.py`: navegación, búsqueda y operaciones de archivos acotadas a la carpeta inicial; no depende de Flet.
-- `tests/`: pruebas de `shell.py` y de renderizado (`render.py` expande componentes sin abrir ventana).
+```text
+files-manager/
+├── shell.py              # navegación, búsqueda y operaciones de archivos acotadas a la carpeta inicial; sin Flet
+├── tests/                # pruebas de shell.py
+├── NormalVersion/
+│   ├── main.py           # componente App (estado y acciones) y punto de entrada
+│   ├── ui.py             # Header, LocationBar, SearchBar, EntryRow, diálogos y aviso
+│   └── tests/            # render.py + pruebas de componentes
+└── StandardVersion/
+    ├── main.py           # el mismo App con el estándar
+    ├── ui.py             # las mismas piezas con stx (solo SearchBar y los diálogos son @ft.component)
+    └── tests/
+```
+
+Diferencias de la versión Standard: la «x» de limpiar y el cambio de carpeta reinician el buscador cambiando su `key` (`stx.Input` guarda su propio texto); el botón de subir se atenúa y pierde su handler en la carpeta inicial (`stx.IconButton` no tiene `disabled`); el diálogo de nombre usa un `TextField` nativo dentro de un `AlertDialog` con la forma de `stx.Modal`.
 
 ## Pruebas
 
 ```bash
-python3 -m unittest discover -s tests -t .
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -t .             # shell.py, desde files-manager/
+(cd NormalVersion   && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -t .)
+(cd StandardVersion && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -t .)
 ```
 
-Los diálogos usan `ft.use_dialog`, que requiere una página real; esa parte no se ejercita en las pruebas.
+Los diálogos usan `ft.use_dialog`, que requiere una página real; en las pruebas se parchea y solo se comprueba su contenido.

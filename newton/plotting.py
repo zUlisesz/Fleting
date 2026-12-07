@@ -6,7 +6,7 @@ import numpy as np
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
 
-from .optimizer import NewtonResult, evaluate_surface
+from optimizer import NewtonResult, evaluate_surface
 
 PLOT_SIZE = 40  # puntos por eje en la malla
 PLOT_RADIUS = 8  # semiancho de la región dibujada alrededor del resultado
