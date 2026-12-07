@@ -1,13 +1,17 @@
 """Newton Optimizer & Surface Visualizer: UI declarativa con Flet 1.0 (componentes y hooks).
 
-    python3 -m newton.main        # desde la carpeta que contiene `newton/`
+    python3 main.py        # desde esta carpeta, o: flet run
 """
 
 import asyncio
+import sys
+from pathlib import Path
 
 import flet as ft
 
-from .analysis import Analysis, Line, Tone, analyze
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # analysis.py, compartido por ambas interfaces
+
+from analysis import Analysis, Line, Tone, analyze
 
 APP_TITLE = "Newton Optimizer & Surface Visualizer"
 DEFAULT_FUNCTION = "(x-2)**4 + (x-2*y)**2"

@@ -1,6 +1,6 @@
 import unittest
 
-from newton.optimizer import (
+from optimizer import (
     LOCAL_MAXIMUM,
     LOCAL_MINIMUM,
     SADDLE_OR_FLAT_POINT,

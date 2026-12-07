@@ -7,8 +7,8 @@ solo tenga que mostrarlos.
 from dataclasses import dataclass
 from typing import Literal
 
-from .optimizer import LOCAL_MINIMUM, NewtonResult, solve_newton
-from .plotting import render_surface
+from optimizer import LOCAL_MINIMUM, NewtonResult, solve_newton
+from plotting import render_surface
 
 Tone = Literal["normal", "good", "warning", "error"]
 
