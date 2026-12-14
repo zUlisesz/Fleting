@@ -15,6 +15,7 @@ Ejecutar cualquiera desde esta carpeta:
 cd utils
 python3 fonts.py              # o: flet run fonts.py
 python3 keyboard_shortcuts.py
+python3 audio.py
 python3 router/router.py        # barra superior
 python3 router/rail_router.py   # rail / barra inferior adaptable
 python3 router/views_router.py  # vistas apiladas con AppBar
@@ -29,6 +30,7 @@ python3 control_references.py
 | --- | --- |
 | [`fonts.py`](fonts.py) | Fuentes: registro, tema global, `TextStyle`, `TextSpan`, respaldo. |
 | [`keyboard_shortcuts.py`](keyboard_shortcuts.py) | Atajos de teclado con `page.on_keyboard_event`. |
+| [`audio.py`](audio.py) | `flet_audio.Audio`: servicio, reproducir/pausar/buscar, volumen, balance, velocidad y bucle. |
 | [`router/`](router/) | `ft.Router` en tres variantes (barra superior, rail adaptable, vistas apiladas) sobre vistas compartidas. |
 | [`layout.py`](layout.py) | `Row`, `Column`, `Stack`, `Row(wrap=True)` y `ResponsiveRow`. |
 | [`handlers.py`](handlers.py) | Manejadores de eventos: síncronos, `async`, `partial`, debounce, gestos y de página. |
@@ -50,6 +52,18 @@ Muestra:
 
 Las fuentes remotas necesitan red la primera vez; sin ella Flet usa la
 fuente de respaldo y la app sigue funcionando.
+
+## audio.py
+
+Reproducción de audio con `flet-audio` (`pip install flet-audio`).
+
+Muestra:
+
+- `fta.Audio` es un servicio: se registra en `page.services` con `ft.use_effect` (setup + cleanup).
+- Notas WAV generadas al iniciar y servidas con `ft.run(assets_dir=...)`; `src` es la ruta dentro de `assets/`.
+- Métodos `async`: `play`, `pause`, `resume`, `seek`.
+- Eventos `on_state_change`, `on_position_change` y `on_duration_change` para la barra de progreso.
+- `volume`, `balance`, `playback_rate` y `ReleaseMode.LOOP/STOP` reactivos.
 
 ## keyboard_shortcuts.py
 
