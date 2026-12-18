@@ -22,7 +22,7 @@ Además, el repositorio contiene a propósito **dos estilos de interfaz** (imper
 | [`cajero/`](cajero/) | Cajero automático con teclado virtual y entrega exacta de billetes. | imperativo | 1.0.3 |
 | [`organizador/`](organizador/) | Lista de tareas con búsqueda, filtros y SQLite, en dos interfaces: nativa imperativa (`NormalVersion/`) y con el Estándar UI declarativa (`StandardVersion/`). | imperativo / declarativo | 1.0.3 |
 | [`sudoku/`](sudoku/) | Sudoku 3×3 con intentos y temporizador. | imperativo | 1.0.3 |
-| [`tabla-periodica/`](tabla-periodica/) | Los 118 elementos, configuración electrónica y dopaje. | imperativo | 1.0.3 |
+| [`tabla-periodica/`](tabla-periodica/) | Los 118 elementos, configuración electrónica y dopaje, con animaciones. | declarativo | 1.0.3 |
 
 > **Versiones.** Todos los proyectos usan `flet==1.0.3`. Cada uno declara sus dependencias en su propio `requirements.txt` (`tabla-periodica` además en `pyproject.toml`); el de la raíz solo fija Flet.
 
@@ -113,7 +113,7 @@ def main(page: ft.Page):
 ft.run(main)
 ```
 
-Ejemplos en el repositorio: `organizador` (la función `refrescar` reasigna `lista.controls` y llama a `page.update()`), `sudoku` (la clase `SudokuApp` guarda un diccionario de casillas y las recolorea), `tabla-periodica` y `cajero`.
+Ejemplos en el repositorio: `organizador` (la función `refrescar` reasigna `lista.controls` y llama a `page.update()`), `sudoku` (la clase `SudokuApp` guarda un diccionario de casillas y las recolorea) y `cajero`.
 
 ### Declarativo: describes *cómo se ve* para un estado dado
 

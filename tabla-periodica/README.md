@@ -23,10 +23,10 @@ materiales y dopaje.
 - Dependencias declaradas en `requirements.txt` (`flet==1.0.3` y los paquetes
   de ejecución, web y pruebas de Flet, todos en la misma versión).
 
-Este proyecto es de **UI imperativa** (ver el
-[README principal](../README.md#declarativo-frente-a-imperativo)) y declara
-más dependencias que el resto, por lo que conviene instalarlas en un entorno
-propio.
+Este proyecto es de **UI declarativa** (`@ft.component`, `ft.use_state`,
+`page.render`; ver el [README principal](../README.md#declarativo-frente-a-imperativo))
+y declara más dependencias que el resto, por lo que conviene instalarlas en un
+entorno propio.
 
 ## Instalación
 
@@ -65,8 +65,8 @@ flet run --web src/main.py
 Desde la carpeta del proyecto:
 
 ```bash
-python -m py_compile src/main.py src/algorithm.py
-python -m pytest tests/test_algorithm.py   # pruebas unitarias, sin interfaz
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p "test_[alc]*.py"   # lógica y UI sin ventana
+python -m pytest                           # todo, incluida la integración (requiere flet[test])
 flet test macos .                          # integración (tests/test_main.py)
 ```
 
@@ -75,14 +75,19 @@ componentes de Flutter requeridos por Flet.
 
 ## Estructura principal
 
-- `src/main.py`: interfaz, búsqueda, detalle de elementos y análisis de
-  combinaciones.
-- `src/algorithm.py`: cálculo de configuración electrónica, valencia y huecos.
-- `src/elements.json`: datos de los 118 elementos.
-- `src/table.json`: distribución visual de la tabla.
-- `src/colors.json`: colores por categoría.
-- `tests/test_main.py`: prueba de integración de la pantalla principal.
-- `tests/test_algorithm.py`: pruebas de los límites del cálculo químico.
+- `src/main.py`: punto de entrada; configura la página y llama a `page.render(App, dataset)`.
+- `src/app.py`: componente raíz `App` (estado de búsqueda y selección).
+- `src/components/`: `element_tile.py` (casilla con hover/press), `periodic_grid.py`,
+  `detail_card.py` (tarjeta con transición entre elementos) y `analyzer.py`
+  (dopaje, con sacudida en los errores).
+- `src/motion.py` y `src/tokens.py`: hooks de movimiento y
+  tokens de tamaño, duración, curva y escala.
+- `src/models.py`, `src/data.py`, `src/materials.py`, `src/algorithm.py`: lógica
+  tipada sin Flet (dataclasses, carga de JSON, reglas de materiales, búsqueda y
+  configuración electrónica).
+- `src/elements.json`, `src/table.json`, `src/colors.json`: datos, disposición y colores.
+- `tests/`: `test_algorithm.py`, `test_logic.py`, `test_components.py`
+  (con `render.py`) y `test_main.py` (integración).
 
 ## Empaquetado
 
